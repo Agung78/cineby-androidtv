@@ -1,7 +1,6 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
 import { CinebyEngine, configureEngine } from './engine/CinebyScraperEngine';
-import { globalCache } from './services/CacheService';
 
 interface Env {
   TMDB_API_KEY?: string;
@@ -9,13 +8,30 @@ interface Env {
   VIDNEST_CIPHER_KEY?: string;
 }
 
-function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
-  const hit = globalCache.get<T>(key);
-  if (hit !== undefined) return Promise.resolve(hit);
-  return load().then((data) => {
-    globalCache.set(key, data, ttlMs);
-    return data;
-  });
+type AppContext = Context<{ Bindings: Env }>;
+
+// Edge cache (caches.default). Errors are never stored: load() rejections go straight to onError.
+async function cached<T>(
+  c: AppContext,
+  key: string,
+  ttlSeconds: number,
+  load: () => Promise<T>,
+  onError: (err: unknown) => unknown,
+): Promise<Response> {
+  // caches.default is absent from the workers-types lib here; typed via cast on purpose.
+  const cache = (caches as unknown as { default: Cache }).default;
+  const keyReq = new Request('https://cache.internal/' + encodeURIComponent(key));
+  const hit = await cache.match(keyReq);
+  if (hit) return new Response(hit.body, hit);
+  let data: T;
+  try {
+    data = await load();
+  } catch (err) {
+    return c.json(onError(err), 502);
+  }
+  const res = Response.json(data, { headers: { 'Cache-Control': `public, max-age=${ttlSeconds}` } });
+  c.executionCtx.waitUntil(cache.put(keyReq, res.clone()));
+  return res;
 }
 
 const app = new Hono<{ Bindings: Env }>();
