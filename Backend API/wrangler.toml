@@ -4,6 +4,10 @@ main = "src/worker.ts"
 compatibility_date = "2025-11-01"
 compatibility_flags = ["nodejs_compat"]
 
+# Workers Cache: honours our Cache-Control headers, works on workers.dev too.
+[cache]
+enabled = true
+
 [vars]
 # VIDNEST_BASE_URL = "https://promox.vidnest.fun"
 # Secrets (set via `wrangler secret put`): TMDB_API_KEY, VIDNEST_CIPHER_KEY
