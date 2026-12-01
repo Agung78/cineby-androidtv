@@ -4,12 +4,14 @@ import android.content.Context
 import com.cineby.tv.BuildConfig
 import com.cineby.tv.CinebyTvApp
 import kotlinx.serialization.json.Json
+import okhttp3.Cache
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 object ApiClient {
@@ -87,6 +89,8 @@ object ApiClient {
 
     val okHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
+            // Honours the backend's Cache-Control max-age: repeat loads come from disk, no network.
+            .cache(Cache(File(CinebyTvApp.appContext.cacheDir, "http"), 20L * 1024 * 1024))
             .addInterceptor(headerInterceptor)
             .apply {
                 if (BuildConfig.DEBUG) addInterceptor(HttpLoggingInterceptor().apply {
