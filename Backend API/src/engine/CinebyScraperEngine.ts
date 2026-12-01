@@ -14,7 +14,7 @@ export interface EngineEnv {
 const procEnv: Record<string, string | undefined> =
   typeof process !== 'undefined' && process.env ? process.env : {};
 let TMDB_KEY = procEnv.TMDB_API_KEY || '8871b4dba1715cd776c063a458ae8795';
-let VIDNEST_BASE = (procEnv.VIDNEST_BASE_URL || 'https://new.vidnest.fun').replace(/\/+$/, '');
+let VIDNEST_BASE = (procEnv.VIDNEST_BASE_URL || 'https://promox.vidnest.fun').replace(/\/+$/, '');
 let VIDNEST_CIPHER_KEY = procEnv.VIDNEST_CIPHER_KEY || 'K3p8vQ2mX9rL5wZ0fN7bG1sH4tJ6dC9_y8S3wM1nQ5pL2';
 
 export function configureEngine(env: EngineEnv): void {
@@ -39,6 +39,8 @@ const SERVERS: Array<{ id: string; name: string; movie: string; tv: string; type
   { id: 'zeta', name: 'Zeta', movie: '/nextgencloudfabric/movie', tv: '/nextgencloudfabric/tv', type: 'zeta' },
   { id: 'hexa', name: 'Hexa', movie: '/vidlink/movie', tv: '/vidlink/tv', type: 'hexa' },
   { id: 'sigma', name: 'Sigma', movie: '/hollymoviehd/movie', tv: '/hollymoviehd/tv', type: 'sigma' },
+  { id: 'ophim', name: 'Ophim', movie: '/klikxxi/movie', tv: '/klikxxi/tv', type: 'ophim' },
+  { id: 'delta', name: 'Delta', movie: '/allmovies/movie', tv: '/allmovies/tv', type: 'delta' },
 ];
 
 const ISO3_TO_2: Record<string, string> = {

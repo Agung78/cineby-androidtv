@@ -73,7 +73,7 @@ npm start
 Optional env (`Backend API/.env.example`):
 ```bash
 TMDB_API_KEY=            # override the built-in TMDB key
-VIDNEST_BASE_URL=        # default https://new.vidnest.fun
+VIDNEST_BASE_URL=        # default https://promox.vidnest.fun
 VIDNEST_CIPHER_KEY=      # pinned to current VidNest web build
 ```
 
