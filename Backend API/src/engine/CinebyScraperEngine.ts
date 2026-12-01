@@ -24,7 +24,6 @@ export function configureEngine(env: EngineEnv): void {
 }
 
 const TMDB_API = 'https://api.themoviedb.org/3';
-const TMDB_IMG = 'https://image.tmdb.org/t/p';
 
 // VidNest server map (reversed from vidnest.fun web player).
 // Each entry: path prefix + type determines the payload shape of the decrypted response.
@@ -134,8 +133,9 @@ async function decryptCipherResponse(payload: unknown): Promise<unknown> {
 
 // ---- TMDB mapping helpers (backend returns the app's existing shapes) ----
 
-function img(path: unknown, size = 'w500'): string | null {
-  return typeof path === 'string' && path ? `${TMDB_IMG}/${size}${path}` : null;
+// Raw TMDB path; the app prepends https://image.tmdb.org/t/p/<size> itself.
+function img(path: unknown): string | null {
+  return typeof path === 'string' && path ? path : null;
 }
 
 interface GenreRef { id: string; name: string; slug: string }
@@ -150,7 +150,7 @@ function mapMovie(m: Json, genreName: (id: string) => string) {
     title: str(m, 'title') ?? str(m, 'name') ?? '',
     slug: String(num(m, 'id') ?? str(m, 'id') ?? ''),
     posterPath: img(m.poster_path),
-    backdropPath: img(m.backdrop_path, 'w1280'),
+    backdropPath: img(m.backdrop_path),
     releaseDate: str(m, 'release_date') ?? str(m, 'first_air_date'),
     voteAverage: num(m, 'vote_average') != null ? String(m.vote_average) : str(m, 'vote_average'),
     viewCount: Math.round((num(m, 'popularity') ?? 0) * 100),
@@ -174,7 +174,7 @@ function mapSeries(s: Json, genreName: (id: string) => string) {
     title: str(s, 'name') ?? str(s, 'title') ?? '',
     slug: String(num(s, 'id') ?? str(s, 'id') ?? ''),
     posterPath: img(s.poster_path),
-    backdropPath: img(s.backdrop_path, 'w1280'),
+    backdropPath: img(s.backdrop_path),
     firstAirDate: str(s, 'first_air_date'),
     voteAverage: num(s, 'vote_average') != null ? String(s.vote_average) : str(s, 'vote_average'),
     viewCount: Math.round((num(s, 'popularity') ?? 0) * 100),
@@ -283,7 +283,7 @@ export class CinebyEngine {
   private creditsCast(m: Json) {
     return arr(rec(m.credits), 'cast').slice(0, 20).map((c) => {
       const o = rec(c);
-      return { id: String(num(o, 'id') ?? ''), name: str(o, 'name') ?? '', character: str(o, 'character'), profilePath: img(o.profile_path, 'w185') };
+      return { id: String(num(o, 'id') ?? ''), name: str(o, 'name') ?? '', character: str(o, 'character'), profilePath: img(o.profile_path) };
     });
   }
 
@@ -302,7 +302,7 @@ export class CinebyEngine {
       id: String(num(m, 'id') ?? id), tmdbId: num(m, 'id') ?? null, imdbId: str(m, 'imdb_id'),
       title: str(m, 'title') ?? '', slug: String(num(m, 'id') ?? id),
       originalTitle: str(m, 'original_title'), overview: str(m, 'overview'), tagline: str(m, 'tagline'),
-      posterPath: img(m.poster_path), backdropPath: img(m.backdrop_path, 'w1280'),
+      posterPath: img(m.poster_path), backdropPath: img(m.backdrop_path),
       releaseDate: str(m, 'release_date'), duration: num(m, 'runtime'), runtime: num(m, 'runtime'),
       voteAverage: num(m, 'vote_average') != null ? String(m.vote_average) : null,
       viewCount: Math.round((num(m, 'popularity') ?? 0) * 100), quality: 'HD',
@@ -331,7 +331,7 @@ export class CinebyEngine {
       id: String(num(s, 'id') ?? id), tmdbId: num(s, 'id') ?? null, imdbId: null,
       title: str(s, 'name') ?? '', slug: String(num(s, 'id') ?? id),
       originalTitle: str(s, 'original_name'), overview: str(s, 'overview'), tagline: str(s, 'tagline'),
-      posterPath: img(s.poster_path), backdropPath: img(s.backdrop_path, 'w1280'), logoPath: null, backdrops: [],
+      posterPath: img(s.poster_path), backdropPath: img(s.backdrop_path), logoPath: null, backdrops: [],
       firstAirDate: str(s, 'first_air_date'),
       numberOfSeasons: num(s, 'number_of_seasons') ?? seasons.length,
       numberOfEpisodes: num(s, 'number_of_episodes') ?? episodes.length,
@@ -384,7 +384,7 @@ export class CinebyEngine {
           originalLanguage: str(r, 'original_language'),
           voteAverage: num(r, 'vote_average') != null ? String(r.vote_average) : null,
           viewCount: Math.round((num(r, 'popularity') ?? 0) * 100),
-          posterPath: img(r.poster_path), backdropPath: img(r.backdrop_path, 'w1280'), quality: 'HD',
+          posterPath: img(r.poster_path), backdropPath: img(r.backdrop_path), quality: 'HD',
           slug: String(num(r, 'id') ?? ''), numberOfSeasons: null, commentCount: null,
         };
       });
